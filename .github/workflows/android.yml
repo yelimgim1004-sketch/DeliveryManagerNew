@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -18,6 +17,24 @@ jobs:
         run: |
           mkdir project
           unzip DeliveryManagerNew_source.zip -d project
+
+      - name: Fix Java and Kotlin versions
+        run: |
+          python3 - <<'PY'
+          p = "project/app/build.gradle.kts"
+          s = open(p).read()
+          s = s.rsplit("}", 1)[0] + """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          """
+          open(p, "w").write(s)
+          PY
 
       - name: Setup Java
         uses: actions/setup-java@v4
